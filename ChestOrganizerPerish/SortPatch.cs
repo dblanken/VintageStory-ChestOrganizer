@@ -1,16 +1,14 @@
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Reflection.Emit;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 
 namespace ChestOrganizerPerish;
+using static Reflect;
 using SortFunc = Action<IInventory, IComparer<ItemStack>, ICoreClientAPI, bool>;
 
-// Chest Organizer is only accessed by reflection, so that this mod does not need
-// to be rebuilt for each of its releases.
 internal static class SortPatch {
     private const string OriginalTooltip = "chestorganizer:sort";
     private const string Tooltip         = Main.ID + ":sort";
@@ -23,7 +21,7 @@ internal static class SortPatch {
         var comparer = FindType("Comparer");
         var sorter   = FindType("Sorter");
 
-        byCode = (IComparer<ItemStack>) Require(AccessTools.Field(comparer, "Code"), "Comparer.Code").GetValue(null);
+        byCode = (IComparer<ItemStack>) FindField(comparer, "Code").GetValue(null);
         sort = FindMethod(sorter, "Sort", typeof(IInventory), typeof(IComparer<ItemStack>), typeof(ICoreClientAPI), typeof(bool))
             .CreateDelegate<SortFunc>();
 
@@ -37,7 +35,7 @@ internal static class SortPatch {
         var keys = ___api.Input.KeyboardKeyState;
         if (!keys[(int) GlKeys.LControl] && !keys[(int) GlKeys.RControl]) return true;
 
-        sort(___inventory, new PerishComparer(___api.World, ___inventory, byCode), ___api, true);
+        sort(___inventory, new PerishComparer(___inventory, new FreshnessReader(___api), byCode), ___api, true);
         return false;
     }
 
@@ -49,13 +47,4 @@ internal static class SortPatch {
             yield return instruction;
         }
     }
-
-    private static Type FindType(string name) 
-        => Require(AccessTools.TypeByName("ChestOrganizer." + name), name);
-
-    private static MethodInfo FindMethod(Type type, string name, params Type[] args) 
-        => Require(AccessTools.Method(type, name, args), $"{type.Name}.{name}");
-
-    private static T Require<T>(T member, string name) where T : class 
-        => member ?? throw new MissingMemberException($"Could not find {name} in Chest Organizer.");
 }

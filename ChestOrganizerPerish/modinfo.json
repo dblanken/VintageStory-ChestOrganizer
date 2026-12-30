@@ -5,8 +5,8 @@
   "authors": [
     "dblanken"
   ],
-  "description": "Add-on for Chest Organizer. Hold ctrl while clicking sort to sort by perish time.",
-  "version": "1.0.0",
+  "description": "Add-on for Chest Organizer. Hold ctrl while clicking sort to sort by perish time. Merged containers are ordered by how well they preserve food.",
+  "version": "1.1.0",
   "side": "Client",
   "dependencies": {
     "game": "1.20.0",

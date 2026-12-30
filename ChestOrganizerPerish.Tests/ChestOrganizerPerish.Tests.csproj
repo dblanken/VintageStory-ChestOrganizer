@@ -17,6 +17,23 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
+    </Reference>
+    <!-- Loaded from the game folder by TestGame, since their own dependencies are there too. -->
+    <Reference Include="VSSurvivalMod">
+      <HintPath>$(VINTAGE_STORY)/Mods/VSSurvivalMod.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(VINTAGE_STORY)/Lib/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <ProjectReference Include="../ChestOrganizer/ChestOrganizer.csproj" />
     <ProjectReference Include="../ChestOrganizerPerish/ChestOrganizerPerish.csproj" />
   </ItemGroup>
 
