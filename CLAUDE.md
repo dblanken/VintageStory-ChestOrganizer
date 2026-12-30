@@ -12,6 +12,7 @@ Two client-side Vintage Story mods, installed side by side:
 - **Target framework**: `net10.0` for all projects (required by VS 1.22+; upstream is `net7.0`)
 - **VS install path**: `$VINTAGE_STORY` → `/opt/vintagestory`
 - Build both mods: `./build.sh` → `Releases/chestorganizer_<version>.zip` and `Releases/chestorganizerperish_<version>.zip`. It empties `Releases/` first.
+- Build and install the add-on: `./build.sh --install` replaces it in `~/.config/VintagestoryData/Mods` (set `$VINTAGE_STORY_DATA` for another data folder). The main mod is not installed.
 - Build only the add-on: `dotnet build -c Release ChestOrganizerPerish` → zip in `ChestOrganizerPerish/bin/`
 - The add-on's version is in both its `modinfo.json` and its `.csproj`; they must match, or `build.sh` does not find the zip
 - Tests: `dotnet test ChestOrganizerPerish.Tests`. They run the add-on's patches on the actual `ChestOrganizer` project and use game classes, so `$VINTAGE_STORY` must point at a VS install. `TestGame.cs` has the fake client.
