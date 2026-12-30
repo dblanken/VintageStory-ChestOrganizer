@@ -1,6 +1,7 @@
 using Cake.Common;
 using Cake.Common.IO;
 using Cake.Common.Tools.DotNet;
+using Cake.Common.Tools.DotNet.Build;
 using Cake.Common.Tools.DotNet.Clean;
 using Cake.Common.Tools.DotNet.Publish;
 using Cake.Core;
@@ -23,9 +24,11 @@ public static class Program {
 
 public class BuildContext : FrostingContext {
     public const string ProjectName = "ChestOrganizer";
+    public const string AddonProjectName = "ChestOrganizerPerish";
     public string BuildConfiguration { get; }
     public string Version { get; }
     public string Name { get; }
+    public string AddonPackage { get; }
     public bool SkipJsonValidation { get; }
 
     public BuildContext(ICakeContext context)
@@ -35,6 +38,8 @@ public class BuildContext : FrostingContext {
         var modInfo = context.DeserializeJsonFromFile<ModInfo>($"../{ProjectName}/modinfo.json");
         Version = modInfo.Version;
         Name = modInfo.ModID;
+        var addonInfo = context.DeserializeJsonFromFile<ModInfo>($"../{AddonProjectName}/modinfo.json");
+        AddonPackage = $"{addonInfo.ModID}_{addonInfo.Version}.zip";
     }
 }
 
@@ -44,7 +49,8 @@ public sealed class ValidateJsonTask : FrostingTask<BuildContext> {
         if (context.SkipJsonValidation) {
             return;
         }
-        var jsonFiles = context.GetFiles($"../{BuildContext.ProjectName}/assets/**/*.json");
+        var jsonFiles = context.GetFiles($"../{BuildContext.ProjectName}/assets/**/*.json")
+            + context.GetFiles($"../{BuildContext.AddonProjectName}/assets/**/*.json");
         foreach (var file in jsonFiles) {
             try {
                 var json = File.ReadAllText(file.FullPath);
@@ -70,6 +76,12 @@ public sealed class BuildTask : FrostingTask<BuildContext> {
             new DotNetPublishSettings {
                 Configuration = context.BuildConfiguration
             });
+
+        // The add-on packages itself, but only in this configuration.
+        context.DotNetBuild($"../{BuildContext.AddonProjectName}/{BuildContext.AddonProjectName}.csproj",
+            new DotNetBuildSettings {
+                Configuration = "Release"
+            });
     }
 }
 
@@ -89,6 +101,7 @@ public sealed class PackageTask : FrostingTask<BuildContext> {
             context.CopyFile($"../{BuildContext.ProjectName}/modicon.png", $"../Releases/{context.Name}/modicon.png");
         }
         context.Zip($"../Releases/{context.Name}", $"../Releases/{context.Name}_{context.Version}.zip");
+        context.CopyFile($"../{BuildContext.AddonProjectName}/bin/{context.AddonPackage}", $"../Releases/{context.AddonPackage}");
     }
 }
 
