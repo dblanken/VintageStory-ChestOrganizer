@@ -75,6 +75,11 @@ public class TitleBarAdditions {
         => (inventory as MergedInventory)?.Split();
 
     private void Sort() {
+        if (api.ModifierDown(Modifier.Control)) {
+            inventory.Sort(new PerishComparer(api.World, inventory), api);
+            return;
+        }
+
         var comparer = api.ModifierDown(Modifier.Shift) ? Comparer.Name : Comparer.Code;
         inventory.Sort(comparer, api);
     }
